@@ -8,6 +8,11 @@
 #internal/transfer
 #internal/mcp
 
+// An MCP call can carry a screen capture or a long macro, so the body is
+// allowed to be much larger than one socket read. Anything above this is
+// rejected instead of being buffered without bound.
+const MAX_BODY = 8388608
+
 // Server is the studio HTTP surface. The file and clipboard transfer
 // centre and the MCP endpoint share one listener, so the MCP endpoint
 // lives on the transfer port under /mcp.
@@ -32,11 +37,6 @@ fn write_conn(c $&net.Conn, msg &string) {
 fn mkdir_quiet(dir string) {
     os.mkdir_all(dir) >>> (err) { << }
 }
-
-// An MCP call can carry a screen capture or a long macro, so the body is
-// allowed to be much larger than one socket read. Anything above this is
-// rejected instead of being buffered without bound.
-const MAX_BODY = 8388608
 
 pub fn header_end(req &string) int {
     i := strings.index_of(req, "\r\n\r\n")
