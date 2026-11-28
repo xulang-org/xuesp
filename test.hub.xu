@@ -7,7 +7,7 @@
 #internal/hub
 
 fn ensure_dir(dir string) {
-    _ := os.mkdir_all(dir + "") or (err) { << }
+    _ := os.mkdir_all(dir + "") >>> (err) { << }
 }
 
 fn make_hub(dir string, auto bool) hub.Hub {
@@ -64,7 +64,7 @@ fn test_hub_autolink_heals_moved_peer() {
     assert(healed.devices[0].mqtt_topic == "xu/esp32/new-node")
     assert(healed.devices[0].ble_slot == 3)
     assert(healed.devices[0].ble_peer == "AA:BB:CC:DD:EE:03")
-    saved := os.read(dir + "/devices.toml") or (err) {
+    saved := os.read(dir + "/devices.toml") >>> (err) {
         assert(false)
         <<
     }
@@ -97,7 +97,7 @@ fn test_hub_macros_and_provision_lifecycle() {
 }
 
 fn expect_bad_hub_req(raw &string) {
-    hub.parse_request(raw) or (err) {
+    hub.parse_request(raw) >>> (err) {
         assert(err.msg() == "bad_request")
         <<
     }
@@ -106,7 +106,7 @@ fn expect_bad_hub_req(raw &string) {
 
 fn test_hub_parse_request_rejects_ocr_ops() {
     good := "{\"op\":\"tap\",\"device\":\"phone-a\",\"x\":100,\"y\":200}"
-    r := hub.parse_request(&good) or (err) {
+    r := hub.parse_request(&good) >>> (err) {
         assert(false)
         <<
     }

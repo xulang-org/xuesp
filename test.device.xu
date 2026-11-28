@@ -4,7 +4,7 @@
 #strings
 
 fn test_device_defaults() {
-    c := device.load("/nonexistent/devices.toml") or (err) {
+    c := device.load("/nonexistent/devices.toml") >>> (err) {
         assert(false)
         <<
     }
@@ -13,7 +13,7 @@ fn test_device_defaults() {
 
 fn test_device_multi_peer_same_topic_and_roundtrip() {
     src := "[mqtt]\nhost = \"10.0.0.5\"\nport = 1884\ndefault_topic = \"xu/esp32/rack\"\n\n[esp]\nhttp_port = 8767\nauto_link = false\n\n[[device]]\nid = \"phone-1\"\nphone_name = \"Sales-01\"\nmqtt_topic = \"xu/esp32/cyd\"\nble_slot = 0\n\n[[device]]\nid = \"phone-2\"\nphone_name = \"Sales-02\"\nmqtt_topic = \"xu/esp32/cyd\"\nble_slot = 1\nhome = \"assistive:100,200\"\n"
-    c := device.parse(&src) or (err) {
+    c := device.parse(&src) >>> (err) {
         assert(false)
         <<
     }
@@ -22,7 +22,7 @@ fn test_device_multi_peer_same_topic_and_roundtrip() {
     assert(c.devices[0].ble_slot == 0 && c.devices[1].ble_slot == 1 && c.devices[1].home == "assistive:100,200")
 
     formatted := device.format_toml(&c)
-    c2 := device.parse(&formatted) or (err) {
+    c2 := device.parse(&formatted) >>> (err) {
         assert(false)
         <<
     }
@@ -30,7 +30,7 @@ fn test_device_multi_peer_same_topic_and_roundtrip() {
 }
 
 fn expect_parse_error(src &string, want string) {
-    device.parse(src) or (err) {
+    device.parse(src) >>> (err) {
         assert(err.msg() == want)
         <<
     }

@@ -100,7 +100,7 @@ pub fn parse(src &string) Config {
     xfer_key := "transfer_port"
     xfer_raw := doc.get_in(&recv_sec, &xfer_key)
     if xfer_raw.len > 0 {
-        xp := strconv.atoi(&xfer_raw) or (err) {
+        xp := strconv.atoi(&xfer_raw) >>> (err) {
             >> errors.new("devices: transfer_port out of range")
         }
         if xp < 0 || xp > 65535 {
@@ -119,7 +119,7 @@ pub fn parse(src &string) Config {
     }
     mport := doc.get_in(&mqtt_sec, &port_key)
     if mport.len > 0 {
-        mp := strconv.atoi(&mport) or (err) {
+        mp := strconv.atoi(&mport) >>> (err) {
             >> errors.new("devices: invalid mqtt port")
         }
         if mp <= 0 || mp > 65535 {
@@ -136,7 +136,7 @@ pub fn parse(src &string) Config {
     http_key := "http_port"
     http_raw := doc.get_in(&esp_sec, &http_key)
     if http_raw.len > 0 {
-        hp := strconv.atoi(&http_raw) or (err) {
+        hp := strconv.atoi(&http_raw) >>> (err) {
             >> errors.new("devices: http_port out of range")
         }
         if hp < 0 || hp > 65535 {
@@ -171,7 +171,7 @@ pub fn parse(src &string) Config {
         slot_raw := doc.get_at(&table, i, &ble_slot_key)
         $slot := -1
         if slot_raw.len > 0 {
-            s := strconv.atoi(&slot_raw) or (err) {
+            s := strconv.atoi(&slot_raw) >>> (err) {
                 >> errors.new("devices: invalid ble_slot")
             }
             slot = s
@@ -188,17 +188,17 @@ pub fn parse(src &string) Config {
         if d.id.len == 0 {
             >> errors.new("devices: device without id")
         }
-        _ := check_unique(&c.devices, &d) or >>
+        _ := check_unique(&c.devices, &d) >>>
         c.devices.push(d)
     }
     << c
 }
 
 pub fn load(path string) Config {
-    src := os.read(path) or (err) {
+    src := os.read(path) >>> (err) {
         << default_config()
     }
-    << parse(&src) or >>
+    << parse(&src) >>>
 }
 
 pub fn format_toml(c &Config) string {
@@ -236,7 +236,7 @@ pub fn format_toml(c &Config) string {
 
 pub fn save(path string, c &Config) bool {
     body := format_toml(c)
-    os.write(path, body) or (err) {
+    os.write(path, body) >>> (err) {
         << false
     }
     << true

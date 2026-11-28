@@ -60,7 +60,7 @@ fn str_opt(doc &json.Doc, root int, key string) string {
     if n < 0 || !doc.is_string(n) {
         << ""
     }
-    << doc.as_string(n) or (err) {
+    << doc.as_string(n) >>> (err) {
         << ""
     }
 }
@@ -78,7 +78,7 @@ fn bool_opt(doc &json.Doc, root int, key string, def bool) bool {
     if n < 0 || !doc.is_bool(n) {
         << def
     }
-    << doc.as_bool(n) or (err) {
+    << doc.as_bool(n) >>> (err) {
         << def
     }
 }
@@ -93,7 +93,7 @@ pub fn parse_request(s &string) Req {
     if op_n < 0 || !doc.is_string(op_n) {
         >> errors.new("bad_request")
     }
-    op := doc.as_string(op_n) or >>
+    op := doc.as_string(op_n) >>>
     if !is_valid_op(&op) {
         >> errors.new("bad_request")
     }
@@ -103,7 +103,7 @@ pub fn parse_request(s &string) Req {
         for i in 0:doc.count(dn) {
             en := doc.at(dn, i)
             if doc.is_string(en) {
-                dv := doc.as_string(en) or (e) { -> }
+                dv := doc.as_string(en) >>> (e) { -> }
                 devs.push(dv)
             }
         }

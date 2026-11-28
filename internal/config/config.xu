@@ -30,7 +30,7 @@ pub fn parse_args(args []string, home string) Config {
     fs.define_int("mqtt-port", 0, "override MQTT broker port from devices.toml")
     fs.define_bool("headless", false, "run controller without opening the macOS console window")
     fs.define_bool("h", false, "show usage")
-    fs.parse(args) or >>
+    fs.parse(args) >>>
 
     if fs.get_bool("h") {
         fs.print_defaults()

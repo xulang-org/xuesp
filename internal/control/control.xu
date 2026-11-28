@@ -109,7 +109,7 @@ fn jstr(doc &json.Doc, n int) string {
     if n < 0 || !doc.is_string(n) {
         << ""
     }
-    << doc.as_string(n) or (err) {
+    << doc.as_string(n) >>> (err) {
         << ""
     }
 }
@@ -118,7 +118,7 @@ fn jbool(doc &json.Doc, n int) bool {
     if n < 0 || !doc.is_bool(n) {
         << false
     }
-    << doc.as_bool(n) or (err) {
+    << doc.as_bool(n) >>> (err) {
         << false
     }
 }
@@ -214,7 +214,7 @@ pub fn format_cmd(id &string, op &string, target int, report &string) string {
 }
 
 fn close_conn(c $&net.Conn) {
-    c.close() or (err) { << }
+    c.close() >>> (err) { << }
 }
 
 // send_batch opens a fast local TCP connection to Mosquitto, publishes one or
@@ -228,18 +228,18 @@ pub fn (c &Controller) send_batch(topic &string, payloads &[]string, gap_ms int)
     }
     cmd_topic := t + "/cmd"
     addr := cfg.host + ":" + strconv.itoa(cfg.port)
-    $conn := net.dial_timeout("tcp", addr, 2000000000) or (err) {
+    $conn := net.dial_timeout("tcp", addr, 2000000000) >>> (err) {
         c.lock <- 1
         << false
     }
     cid := c.next_id("xuesp")
     conn_pkt := encode_connect(&cid, 30)
-    conn.write(&conn_pkt) or (err) {
+    conn.write(&conn_pkt) >>> (err) {
         close_conn($&conn)
         c.lock <- 1
         << false
     }
-    _ := conn.read(4) or (err) {
+    _ := conn.read(4) >>> (err) {
         close_conn($&conn)
         c.lock <- 1
         << false
@@ -250,7 +250,7 @@ pub fn (c &Controller) send_batch(topic &string, payloads &[]string, gap_ms int)
         }
         p := payloads[i]
         pkt := encode_publish(&cmd_topic, &p)
-        conn.write(&pkt) or (err) {
+        conn.write(&pkt) >>> (err) {
             close_conn($&conn)
             c.lock <- 1
             << false
@@ -491,7 +491,7 @@ fn ascii_to_hid_code(ch int) int {
 
 fn run_pbcopy(tmp string) {
     $cmd := exec.command("/bin/sh", "-c", "/usr/bin/pbcopy < " + tmp)
-    _ := cmd.run() or (err) { << }
+    _ := cmd.run() >>> (err) { << }
 }
 
 pub fn (c &Controller) clear_focused_input(topic &string, target int) bool {
@@ -538,7 +538,7 @@ pub fn (c &Controller) type_ascii_hid(topic &string, target int, text &string) b
 pub fn (c &Controller) paste_shortcut(topic &string, target int, text &string) bool {
     // Write to macOS clipboard for Universal Clipboard, and trigger Cmd+V
     tmp := os.temp_dir() + "/xuesp_clip.txt"
-    os.write(tmp + "", *text + "") or (err) {
+    os.write(tmp + "", *text + "") >>> (err) {
         << false
     }
     run_pbcopy(tmp)
@@ -589,8 +589,8 @@ pub fn (c &Controller) home(topic &string, target int, home_cfg &string) bool {
         coords := home_cfg[10:home_cfg.len]
         parts := strings.split(&coords, ",")
         if parts.len == 2 {
-            ax := strconv.atoi(&parts[0]) or (err) { << ok_cons }
-            ay := strconv.atoi(&parts[1]) or (err) { << ok_cons }
+            ax := strconv.atoi(&parts[0]) >>> (err) { << ok_cons }
+            ay := strconv.atoi(&parts[1]) >>> (err) { << ok_cons }
             if !c.tap(topic, target, ax, ay) {
                 << ok_cons
             }
@@ -617,31 +617,31 @@ fn status_loop(c Controller) {
     for {
         cfg := c.get_cfg()
         addr := cfg.host + ":" + strconv.itoa(cfg.port)
-        $conn := net.dial_timeout("tcp", addr, 2000000000) or (err) {
+        $conn := net.dial_timeout("tcp", addr, 2000000000) >>> (err) {
             time.sleep(3000000000)
             ->
         }
         cid := c.next_id("xuespstatus")
         cpkt := encode_connect(&cid, 60)
-        conn.write(&cpkt) or (err) {
+        conn.write(&cpkt) >>> (err) {
             close_conn($&conn)
             time.sleep(3000000000)
             ->
         }
-        _ := conn.read(4) or (err) {
+        _ := conn.read(4) >>> (err) {
             close_conn($&conn)
             time.sleep(3000000000)
             ->
         }
         sub_filter := "xu/esp32/+/status"
         spkt := encode_subscribe(1, &sub_filter)
-        conn.write(&spkt) or (err) {
+        conn.write(&spkt) >>> (err) {
             close_conn($&conn)
             time.sleep(3000000000)
             ->
         }
         for {
-            msg := read_packet($&conn) or (err) {
+            msg := read_packet($&conn) >>> (err) {
                 <-
             }
             if msg.valid && strings.has_suffix(&msg.topic, "/status") {

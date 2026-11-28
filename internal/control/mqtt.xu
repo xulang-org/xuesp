@@ -85,7 +85,7 @@ pub fn encode_pingreq() string {
 fn read_exact(c $&net.Conn, n int) string {
     $out := ""
     while out.len < n {
-        chunk := c.read(n - out.len) or >>
+        chunk := c.read(n - out.len) >>>
         if chunk.len == 0 {
             >> errors.new("mqtt: eof")
         }
@@ -95,12 +95,12 @@ fn read_exact(c $&net.Conn, n int) string {
 }
 
 pub fn read_packet(c $&net.Conn) MqttMsg {
-    head := read_exact(c, 1) or >>
+    head := read_exact(c, 1) >>>
     kind := (head[0] & 255) >> 4
     $mul := 1
     $rem := 0
     for i in 0:4 {
-        b_str := read_exact(c, 1) or >>
+        b_str := read_exact(c, 1) >>>
         b := b_str[0] & 255
         rem += (b & 127) * mul
         if (b & 128) == 0 {
@@ -110,7 +110,7 @@ pub fn read_packet(c $&net.Conn) MqttMsg {
     }
     $body := ""
     if rem > 0 {
-        body = read_exact(c, rem) or >>
+        body = read_exact(c, rem) >>>
     }
     if kind == 3 && body.len >= 2 {
         tlen := ((body[0] & 255) << 8) | (body[1] & 255)
