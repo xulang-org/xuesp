@@ -22,15 +22,15 @@ pub fn (s &Server) clone() Server {
 }
 
 fn close_conn(c $&net.Conn) {
-    c.close() or (err) { << }
+    c.close() >>> (err) { << }
 }
 
 fn write_conn(c $&net.Conn, msg &string) {
-    c.write(msg) or (err) { << }
+    c.write(msg) >>> (err) { << }
 }
 
 fn mkdir_quiet(dir string) {
-    os.mkdir_all(dir) or (err) { << }
+    os.mkdir_all(dir) >>> (err) { << }
 }
 
 // An MCP call can carry a screen capture or a long macro, so the body is
@@ -53,7 +53,7 @@ pub fn content_length(head &string) int {
         if strings.has_prefix(&lower, "content-length:") {
             v := line[15:line.len]
             n_text := strings.trim_space(&v)
-            n := strconv.atoi(&n_text) or (err) {
+            n := strconv.atoi(&n_text) >>> (err) {
                 ->
             }
             found = n
@@ -103,7 +103,7 @@ pub fn http_json(body string) string {
 fn read_request(c $&net.Conn) string {
     $buf := ""
     for {
-        chunk := c.read(65536) or (err) {
+        chunk := c.read(65536) >>> (err) {
             << buf
         }
         if chunk.len == 0 {
@@ -129,8 +129,8 @@ fn read_request(c $&net.Conn) string {
 }
 
 fn no_sigpipe(conn &net.Conn) {
-    fd := conn.descriptor() or (e) { << }
-    _ := os.setsockopt_int(fd, 65535, 4130, 1) or (e) { << }
+    fd := conn.descriptor() >>> (e) { << }
+    _ := os.setsockopt_int(fd, 65535, 4130, 1) >>> (e) { << }
 }
 
 fn handle(conn net.Conn, s Server) {
@@ -167,7 +167,7 @@ fn handle(conn net.Conn, s Server) {
         mkdir_quiet(d + "")
         out_path := d + "/upload_latest.bin"
         saved := out_path + ""
-        os.write(out_path, body + "") or (err) {
+        os.write(out_path, body + "") >>> (err) {
             bad := http_json("{\"ok\":false,\"error\":\"upload write failed\"}")
             write_conn($&c, &bad)
             close_conn($&c)
@@ -181,7 +181,7 @@ fn handle(conn net.Conn, s Server) {
     if strings.has_prefix(&req, "POST /mcp") {
         $body := body_of(&req)
         $resp := ""
-        resp = mcp.handle_jsonrpc(&body, s.ws_port) or (err) {
+        resp = mcp.handle_jsonrpc(&body, s.ws_port) >>> (err) {
             resp = "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32603,\"message\":\"internal error\"}}"
         }
         write_conn($&c, &http_json(resp))
@@ -202,7 +202,7 @@ fn handle(conn net.Conn, s Server) {
 fn accept_loop(ln net.Listener, s Server) {
     $l := ln
     for {
-        conn := l.accept() or (err) {
+        conn := l.accept() >>> (err) {
             <-
         }
         xu handle(conn, s.clone())
@@ -213,7 +213,7 @@ pub fn serve(s Server) bool {
     if s.port <= 0 {
         << false
     }
-    ln := net.listen_on("tcp", "0.0.0.0:" + strconv.itoa(s.port)) or (err) {
+    ln := net.listen_on("tcp", "0.0.0.0:" + strconv.itoa(s.port)) >>> (err) {
         << false
     }
     xu accept_loop(ln, s.clone())

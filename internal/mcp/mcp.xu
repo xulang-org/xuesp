@@ -10,21 +10,21 @@
 #encoding/json
 
 fn close_conn(c $&net.Conn) {
-    c.close() or (err) { << }
+    c.close() >>> (err) { << }
 }
 
 pub fn ws_request(port int, payload &string) string {
-    $conn := net.dial_timeout("tcp", "127.0.0.1:" + strconv.itoa(port), 5000000000) or (err) {
+    $conn := net.dial_timeout("tcp", "127.0.0.1:" + strconv.itoa(port), 5000000000) >>> (err) {
         << "{\"ok\":false,\"error\":\"cannot connect to xuesp ws on 127.0.0.1:" + strconv.itoa(port) + "\"}"
     }
     hs := "GET / HTTP/1.1\r\nHost: 127.0.0.1:" + strconv.itoa(port) + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
-    conn.write(&hs) or (err) {
+    conn.write(&hs) >>> (err) {
         close_conn($&conn)
         << "{\"ok\":false,\"error\":\"ws handshake write failed\"}"
     }
     $buf := ""
     while ws.header_end(&buf) < 0 {
-        chunk := conn.read(4096) or (err) {
+        chunk := conn.read(4096) >>> (err) {
             close_conn($&conn)
             << "{\"ok\":false,\"error\":\"ws handshake read failed\"}"
         }
@@ -37,17 +37,17 @@ pub fn ws_request(port int, payload &string) string {
     end := ws.header_end(&buf)
     buf = buf[end:buf.len]
     frame := websocket.encode_frame(true, websocket.OP_TEXT, payload, true)
-    conn.write(&frame) or (err) {
+    conn.write(&frame) >>> (err) {
         close_conn($&conn)
         << "{\"ok\":false,\"error\":\"ws frame write failed\"}"
     }
     for {
-        m := ws.next_msg(&buf) or (err) {
+        m := ws.next_msg(&buf) >>> (err) {
             close_conn($&conn)
             << "{\"ok\":false,\"error\":\"ws decode error\"}"
         }
         if m.used == 0 {
-            chunk := conn.read(65536) or (err) {
+            chunk := conn.read(65536) >>> (err) {
                 close_conn($&conn)
                 << "{\"ok\":false,\"error\":\"ws read failed\"}"
             }
@@ -78,7 +78,7 @@ fn extract_raw_id(raw &string) string {
         << "null"
     }
     if val.is_string(id_n) {
-        txt := val.as_string(id_n) or (err) { << "null" }
+        txt := val.as_string(id_n) >>> (err) { << "null" }
         << json.quote(&txt)
     }
     if val.is_number(id_n) {
@@ -95,7 +95,7 @@ fn str_at(d &json.Doc, node int, key string) string {
     if c < 0 || !d.is_string(c) {
         << ""
     }
-    << d.as_string(c) or (err) { << "" }
+    << d.as_string(c) >>> (err) { << "" }
 }
 
 fn int_at(d &json.Doc, node int, key string, def int) int {
@@ -106,7 +106,7 @@ fn int_at(d &json.Doc, node int, key string, def int) int {
     if c < 0 || !d.is_number(c) {
         << def
     }
-    << d.number_int(c) or (err) { << def }
+    << d.number_int(c) >>> (err) { << def }
 }
 
 fn bool_at(d &json.Doc, node int, key string, def bool) bool {
@@ -117,7 +117,7 @@ fn bool_at(d &json.Doc, node int, key string, def bool) bool {
     if c < 0 || !d.is_bool(c) {
         << def
     }
-    << d.as_bool(c) or (err) { << false }
+    << d.as_bool(c) >>> (err) { << false }
 }
 
 pub fn tools_list_json() string {
@@ -229,7 +229,7 @@ fn call_tool(ws_port int, tool_name &string, args int, doc &json.Doc) string {
                 if !doc.is_string(it) {
                     ->
                 }
-                txt := doc.as_string(it) or (err) {
+                txt := doc.as_string(it) >>> (err) {
                     ->
                 }
                 if steps_joined.len > 0 {
@@ -308,7 +308,7 @@ pub fn handle_jsonrpc(raw &string, ws_port int) string {
 }
 
 pub fn serve_stdio(ws_port int) int {
-    $stdin := os.open("/dev/stdin") or (err) {
+    $stdin := os.open("/dev/stdin") >>> (err) {
         eprintln("xuesp mcp: open /dev/stdin: " + err.msg())
         << 1
     }
@@ -324,7 +324,7 @@ pub fn serve_stdio(ws_port int) int {
             }
             ->
         }
-        chunk := stdin.read(4096) or (err) {
+        chunk := stdin.read(4096) >>> (err) {
             <-
         }
         if chunk.len == 0 {
@@ -338,6 +338,6 @@ pub fn serve_stdio(ws_port int) int {
             println(resp)
         }
     }
-    stdin.close() or (err) { << 0 }
+    stdin.close() >>> (err) { << 0 }
     << 0
 }

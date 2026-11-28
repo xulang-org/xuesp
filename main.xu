@@ -25,7 +25,7 @@ fn drain_events(ech chan ui.Event) {
 }
 
 fn set_slot(w &ui.Window, name string, val string) {
-    w.write_slot(name, val) or (err) {
+    w.write_slot(name, val) >>> (err) {
         <<
     }
 }
@@ -37,30 +37,30 @@ fn run_window(ws_port int) int {
     app.win_w = 920
     app.win_h = 680
     ui.register_content_plugin(ui.ContentPlugin{kind: ui.CONTENT_NATIVE, bootstrap: "XuEspBootstrap", macos_src: "native/macos/xuesp_ui.swift", macos_frameworks: "CoreBluetooth", linux_src: "", linux_libs: "", windows_src: "", windows_libs: ""})
-    main := app.open_content_window(ui.WindowOpts{title: title, width: 920, height: 680}, ui.CONTENT_NATIVE) or >>
+    main := app.open_content_window(ui.WindowOpts{title: title, width: 920, height: 680}, ui.CONTENT_NATIVE) >>>
     set_slot(&main, "xu_ui_xuesp_ws.txt", strconv.itoa(ws_port))
     println("console: window " + strconv.itoa(main.id) + "/" + strconv.itoa(main.generation) + " (920x680)")
     xu drain_events(app.event_ch)
-    << app.run() or >>
+    << app.run() >>>
 }
 
 fn close_cli_conn(c $&net.Conn) {
-    c.close() or (err) { << }
+    c.close() >>> (err) { << }
 }
 
 fn ws_cli_call(port int, payload &string) int {
-    $conn := net.dial_timeout("tcp", "127.0.0.1:" + strconv.itoa(port), 5000000000) or (err) {
+    $conn := net.dial_timeout("tcp", "127.0.0.1:" + strconv.itoa(port), 5000000000) >>> (err) {
         eprintln("xuesp ctl: connect 127.0.0.1:" + strconv.itoa(port) + ": " + err.msg())
         << 1
     }
     hs := "GET / HTTP/1.1\r\nHost: 127.0.0.1:" + strconv.itoa(port) + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
-    conn.write(&hs) or (err) {
+    conn.write(&hs) >>> (err) {
         close_cli_conn($&conn)
         << 1
     }
     $buf := ""
     while ws.header_end(&buf) < 0 {
-        chunk := conn.read(4096) or (err) {
+        chunk := conn.read(4096) >>> (err) {
             close_cli_conn($&conn)
             << 1
         }
@@ -73,12 +73,12 @@ fn ws_cli_call(port int, payload &string) int {
     end := ws.header_end(&buf)
     buf = buf[end:buf.len]
     frame := websocket.encode_frame(true, websocket.OP_TEXT, payload, true)
-    conn.write(&frame) or (err) {
+    conn.write(&frame) >>> (err) {
         close_cli_conn($&conn)
         << 1
     }
     for {
-        m := ws.next_msg(&buf) or (err) {
+        m := ws.next_msg(&buf) >>> (err) {
             close_cli_conn($&conn)
             << 1
         }
@@ -87,7 +87,7 @@ fn ws_cli_call(port int, payload &string) int {
             close_cli_conn($&conn)
             << 0
         }
-        chunk := conn.read(65536) or (err) {
+        chunk := conn.read(65536) >>> (err) {
             close_cli_conn($&conn)
             << 1
         }
@@ -110,7 +110,7 @@ fn main() int {
             $ctl_raw := argv[2] + ""
             if argv.len >= 4 {
                 $maybe := argv[2] + ""
-                parsed := strconv.atoi(&maybe) or (err) {
+                parsed := strconv.atoi(&maybe) >>> (err) {
                     << 2
                 }
                 ctl_port = parsed
@@ -122,7 +122,7 @@ fn main() int {
             $ctl_port := 8765
             if argv.len >= 3 {
                 $maybe := argv[2] + ""
-                parsed := strconv.atoi(&maybe) or (err) {
+                parsed := strconv.atoi(&maybe) >>> (err) {
                     << 2
                 }
                 ctl_port = parsed
@@ -134,13 +134,13 @@ fn main() int {
             $mcp_port := 8765
             if argv.len >= 3 {
                 $raw_port := argv[2] + ""
-                parsed := strconv.atoi(&raw_port) or (err) {
+                parsed := strconv.atoi(&raw_port) >>> (err) {
                     eprintln("xuesp mcp: bad port")
                     << 2
                 }
                 mcp_port = parsed
             }
-            << mcp.serve_stdio(mcp_port) or (err) { << 1 }
+            << mcp.serve_stdio(mcp_port) >>> (err) { << 1 }
         }
     }
 
@@ -148,7 +148,7 @@ fn main() int {
     for i in 1:argv.len {
         rest.push(argv[i] + "")
     }
-    cfg := config.parse_args(rest, os.home_dir()) or (err) {
+    cfg := config.parse_args(rest, os.home_dir()) >>> (err) {
         eprintln("xuesp: " + err.msg())
         << 2
     }
@@ -157,7 +157,7 @@ fn main() int {
     }
 
     println("XuESP v" + VERSION)
-    $devices := device.load(cfg.state_dir + "/devices.toml") or (err) {
+    $devices := device.load(cfg.state_dir + "/devices.toml") >>> (err) {
         eprintln("xuesp: " + err.msg())
         << 1
     }
@@ -183,7 +183,7 @@ fn main() int {
         }
     }
     if cfg.ctl_port > 0 {
-        hub.serve(cfg.ctl_port, h.clone()) or (err) {
+        hub.serve(cfg.ctl_port, h.clone()) >>> (err) {
             eprintln("xuesp: ctl: " + err.msg())
             << 1
         }
@@ -194,7 +194,7 @@ fn main() int {
         _ := <-forever
         << 0
     }
-    run_window(cfg.ctl_port) or (err) {
+    run_window(cfg.ctl_port) >>> (err) {
         eprintln("xuesp: window: " + err.msg() + " (running headless)")
         forever := chan int{cap: 1}
         _ := <-forever

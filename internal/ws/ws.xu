@@ -71,7 +71,7 @@ pub fn next_msg(buf &string) Msg {
         << need_more()
     }
     one := buf[0:hdr + plen]
-    f := websocket.decode_frame(&one) or >>
+    f := websocket.decode_frame(&one) >>>
     << Msg{opcode: f.opcode, payload: f.payload + "", used: hdr + plen}
 }
 

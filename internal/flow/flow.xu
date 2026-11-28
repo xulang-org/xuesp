@@ -39,7 +39,7 @@ pub struct TraceStore {
 }
 
 fn mkdir_quiet(dir string) {
-    os.mkdir_all(dir) or (err) { << }
+    os.mkdir_all(dir) >>> (err) { << }
 }
 
 pub fn (m &MacroDef) clone() MacroDef {
@@ -130,7 +130,7 @@ fn jstr(doc &json.Doc, n int) string {
     if n < 0 || !doc.is_string(n) {
         << ""
     }
-    << doc.as_string(n) or (err) {
+    << doc.as_string(n) >>> (err) {
         << ""
     }
 }
@@ -138,7 +138,7 @@ fn jstr(doc &json.Doc, n int) string {
 fn load_custom_macros(dir &string) []MacroDef {
     $out := []MacroDef{}
     path := *dir + "/macros.json"
-    raw := os.read(path) or (err) {
+    raw := os.read(path) >>> (err) {
         << out
     }
     doc := json.parse(&raw)
@@ -270,7 +270,7 @@ fn persist_custom_macros(dir &string, custom &[]MacroDef) {
     out.push_str("]")
     mkdir_quiet(*dir + "")
     path := *dir + "/macros.json"
-    os.write(path, out) or (err) { << }
+    os.write(path, out) >>> (err) { << }
 }
 
 pub fn (t &TraceStore) list_macros() []MacroDef {
@@ -374,7 +374,7 @@ pub fn (t &TraceStore) save_flow_titled(name &string, title string, desc string)
     d := t.dir()
     mkdir_quiet(d + "")
     path := d + "/" + *name + ".json"
-    os.write(path, out) or (err) {
+    os.write(path, out) >>> (err) {
         << -1
     }
     $mt := "录制宏: " + *name
@@ -414,7 +414,7 @@ pub fn macros_array_json(list &[]MacroDef) string {
 pub fn (t &TraceStore) load_flow(name &string) Flow {
     $empty := Flow{name: *name + "", params: []string{}, steps: []Step{}}
     path := t.dir() + "/" + *name + ".json"
-    raw := os.read(path) or (err) {
+    raw := os.read(path) >>> (err) {
         << empty
     }
     doc := json.parse(&raw)

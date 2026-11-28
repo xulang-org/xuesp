@@ -282,7 +282,7 @@ pub fn (h &Hub) resolve_target(sel &string) RouteTarget {
     if sel.len > 0 && strings.contains(sel, "#") {
         cut := strings.cut(sel, "#")
         if cut.found && cut.before.len > 0 && cut.after.len > 0 {
-            slot := strconv.atoi(&cut.after) or (err) {
+            slot := strconv.atoi(&cut.after) >>> (err) {
                 << blank_target()
             }
             if slot >= 0 && slot < device.SLOTS_PER_NODE {

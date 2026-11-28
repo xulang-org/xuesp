@@ -49,7 +49,7 @@ pub fn (it &TransferItem) clone() TransferItem {
 }
 
 pub fn (h &Hub) stage_file(device &string, path &string, mode &string) bool {
-    body := os.read(*path + "") or (err) {
+    body := os.read(*path + "") >>> (err) {
         << false
     }
     parts := strings.split(path, "/")

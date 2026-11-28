@@ -132,7 +132,7 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
         << exec_macro_by_name(h, rt, &mname, &marg, id, now_ms)
     }
     if verb == "wait" || verb == "sleep" {
-        ms := strconv.atoi(&rest) or (err) { << "{\"ok\":true,\"cmd\":\"wait\"}" }
+        ms := strconv.atoi(&rest) >>> (err) { << "{\"ok\":true,\"cmd\":\"wait\"}" }
         $w := ms
         if w < 10 { w = 100 }
         if w > 10000 { w = 10000 }
@@ -203,7 +203,7 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
         << ok_json(&line, ok)
     }
     if verb == "tap_dock" {
-        d_idx := strconv.atoi(&rest) or (err) { << error_message("bad_dock_index") }
+        d_idx := strconv.atoi(&rest) >>> (err) { << error_message("bad_dock_index") }
         dx := dock_x_for_index(d_idx)
         dy := 30300
         ok := h.ctl.tap(&rt.topic, rt.slot, dx, dy)
@@ -216,8 +216,8 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
     if verb == "tap" {
         parts := strings.split(&rest, " ")
         if parts.len >= 2 {
-            tx := strconv.atoi(&parts[0]) or (err) { << error_message("bad_coords") }
-            ty := strconv.atoi(&parts[1]) or (err) { << error_message("bad_coords") }
+            tx := strconv.atoi(&parts[0]) >>> (err) { << error_message("bad_coords") }
+            ty := strconv.atoi(&parts[1]) >>> (err) { << error_message("bad_coords") }
             ok := h.ctl.tap(&rt.topic, rt.slot, tx, ty)
             h.traces.record(flow.Step{action: "tap", target_text: "", value: "", x: tx, y: ty, x2: 0, y2: 0, before: []string{}, after: []string{}})
             h.append_log("[" + rt.id + "] cmd: tap (" + strconv.itoa(tx) + "," + strconv.itoa(ty) + ")")
@@ -230,8 +230,8 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
     if verb == "double_tap" {
         parts := strings.split(&rest, " ")
         if parts.len >= 2 {
-            tx := strconv.atoi(&parts[0]) or (err) { << error_message("bad_coords") }
-            ty := strconv.atoi(&parts[1]) or (err) { << error_message("bad_coords") }
+            tx := strconv.atoi(&parts[0]) >>> (err) { << error_message("bad_coords") }
+            ty := strconv.atoi(&parts[1]) >>> (err) { << error_message("bad_coords") }
             ok := h.ctl.double_tap(&rt.topic, rt.slot, tx, ty)
             h.append_log("[" + rt.id + "] cmd: double_tap (" + strconv.itoa(tx) + "," + strconv.itoa(ty) + ")")
             << ok_json(&line, ok)
@@ -241,11 +241,11 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
     if verb == "long_press" {
         parts := strings.split(&rest, " ")
         if parts.len >= 2 {
-            tx := strconv.atoi(&parts[0]) or (err) { << error_message("bad_coords") }
-            ty := strconv.atoi(&parts[1]) or (err) { << error_message("bad_coords") }
+            tx := strconv.atoi(&parts[0]) >>> (err) { << error_message("bad_coords") }
+            ty := strconv.atoi(&parts[1]) >>> (err) { << error_message("bad_coords") }
             $dur := 650
             if parts.len >= 3 {
-                d := strconv.atoi(&parts[2]) or (err) { << error_message("bad_duration") }
+                d := strconv.atoi(&parts[2]) >>> (err) { << error_message("bad_duration") }
                 if d > 0 { dur = d }
             }
             ok := h.ctl.long_press(&rt.topic, rt.slot, tx, ty, dur)
@@ -257,13 +257,13 @@ pub fn exec_single_cmd(h &Hub, rt &RouteTarget, raw_cmd &string, id int, now_ms 
     if verb == "swipe" {
         parts := strings.split(&rest, " ")
         if parts.len >= 4 {
-            x1 := strconv.atoi(&parts[0]) or (err) { << error_message("bad_coords") }
-            y1 := strconv.atoi(&parts[1]) or (err) { << error_message("bad_coords") }
-            x2 := strconv.atoi(&parts[2]) or (err) { << error_message("bad_coords") }
-            y2 := strconv.atoi(&parts[3]) or (err) { << error_message("bad_coords") }
+            x1 := strconv.atoi(&parts[0]) >>> (err) { << error_message("bad_coords") }
+            y1 := strconv.atoi(&parts[1]) >>> (err) { << error_message("bad_coords") }
+            x2 := strconv.atoi(&parts[2]) >>> (err) { << error_message("bad_coords") }
+            y2 := strconv.atoi(&parts[3]) >>> (err) { << error_message("bad_coords") }
             $dur := 260
             if parts.len >= 5 {
-                d := strconv.atoi(&parts[4]) or (err) { << error_message("bad_duration") }
+                d := strconv.atoi(&parts[4]) >>> (err) { << error_message("bad_duration") }
                 if d > 0 { dur = d }
             }
             ok := h.ctl.swipe(&rt.topic, rt.slot, x1, y1, x2, y2, dur)
@@ -481,7 +481,7 @@ fn default_topic_for(h &Hub, req_topic &string) string {
 }
 
 pub fn answer(h &Hub, id int, raw &string, now_ms int) string {
-    r := parse_request(raw) or (err) {
+    r := parse_request(raw) >>> (err) {
         << error_message("bad_request")
     }
     if r.op == "devices" {

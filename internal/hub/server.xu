@@ -9,7 +9,7 @@
 
 // serve listens on loopback only; CLI, MCP, and the macOS console drive ESP32 nodes through it.
 pub fn serve(port int, h Hub) int {
-    ln := net.listen_on("tcp", "127.0.0.1:" + strconv.itoa(port)) or >>
+    ln := net.listen_on("tcp", "127.0.0.1:" + strconv.itoa(port)) >>>
     xu accept_loop(ln, h)
     << 0
 }
@@ -18,7 +18,7 @@ fn accept_loop(l net.Listener, h Hub) {
     $ln := l
     $n := 0
     for {
-        conn := ln.accept() or (err) {
+        conn := ln.accept() >>> (err) {
             ->
         }
         n += 1
@@ -27,8 +27,8 @@ fn accept_loop(l net.Listener, h Hub) {
 }
 
 fn no_sigpipe(conn &net.Conn) {
-    fd := conn.descriptor() or (e) { << }
-    _ := os.setsockopt_int(fd, 65535, 4130, 1) or (e) { << }
+    fd := conn.descriptor() >>> (e) { << }
+    _ := os.setsockopt_int(fd, 65535, 4130, 1) >>> (e) { << }
 }
 
 fn client(c net.Conn, no int, h Hub) {
@@ -39,7 +39,7 @@ fn client(c net.Conn, no int, h Hub) {
     $upgraded := false
     $open := true
     while open {
-        chunk := conn.read(65536) or (err) {
+        chunk := conn.read(65536) >>> (err) {
             open = false
             ->
         }
@@ -54,11 +54,11 @@ fn client(c net.Conn, no int, h Hub) {
                 ->
             }
             head := buf[0:end]
-            resp := ws.handshake(&head) or (err) {
+            resp := ws.handshake(&head) >>> (err) {
                 open = false
                 ->
             }
-            conn.write(&resp) or (err) {
+            conn.write(&resp) >>> (err) {
                 open = false
                 ->
             }
@@ -67,7 +67,7 @@ fn client(c net.Conn, no int, h Hub) {
         }
         $more := true
         while more && open {
-            m := ws.next_msg(&buf) or (err) {
+            m := ws.next_msg(&buf) >>> (err) {
                 open = false
                 <-
             }
@@ -84,12 +84,12 @@ fn client(c net.Conn, no int, h Hub) {
                 seq += 1
                 out := answer(&h, no * 1000000 + seq, &m.payload, time.now_time().unix_milli())
                 wire := ws.text_frame(&out)
-                conn.write(&wire) or (err) {
+                conn.write(&wire) >>> (err) {
                     open = false
                     <-
                 }
             }
         }
     }
-    conn.close() or (err) { << }
+    conn.close() >>> (err) { << }
 }
